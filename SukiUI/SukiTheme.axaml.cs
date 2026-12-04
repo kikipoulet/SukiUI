@@ -79,6 +79,8 @@ namespace SukiUI
         public SukiTheme()
         {
             AvaloniaXamlLoader.Load(this);
+            ControlsAnimation.SukiFlyoutMotion.EnsureInitialized();
+            ControlsAnimation.SukiContextMenuMotion.EnsureInitialized();
             _app = Application.Current!;
             // Covers every base-theme change: ChangeBaseTheme/SwitchBaseTheme, direct RequestedThemeVariant
             // assignments, and OS light/dark switches while following the system theme.

@@ -1,8 +1,10 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:suki="https://github.com/kikipoulet/SukiUI">
         <ControlTheme x:Key="SukiToolTipTheme" TargetType="ToolTip">
             <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
-            <Setter Property="Background" Value="{DynamicResource SukiCardBackground}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Margin" Value="5" />
             <Setter Property="Padding" Value="16 8" />
@@ -12,18 +14,28 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border BoxShadow="{DynamicResource SukiPopupShadow}" Margin="{TemplateBinding Margin}"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{TemplateBinding CornerRadius}">
-                            <ContentPresenter Name="PART_ContentPresenter"
-                                              Margin="{TemplateBinding Padding}"
-                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              Content="{TemplateBinding ContentControl.Content}"
-                                              ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" />
-                        </Border>
+                        <Panel Margin="{TemplateBinding Margin}">
+                            <Border BoxShadow="{DynamicResource SukiPopupShadow}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Border ClipToBounds="True"
+                                    CornerRadius="{TemplateBinding CornerRadius}">
+                                <Panel>
+                                    <suki:GlassCard IsAnimated="False"
+                                                    Padding="0"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    ClipToBounds="True"
+                                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                                    BlurBackground="True"
+                                                    BlurBackgroundTint="HigherContrastTint" />
+                                    <ContentPresenter Name="PART_ContentPresenter"
+                                                      Margin="{TemplateBinding Padding}"
+                                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      Content="{TemplateBinding ContentControl.Content}"
+                                                      ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" />
+                                </Panel>
+                            </Border>
+                        </Panel>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

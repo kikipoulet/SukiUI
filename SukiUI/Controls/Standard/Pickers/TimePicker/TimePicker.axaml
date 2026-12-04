@@ -174,6 +174,7 @@
                                IsLightDismissEnabled="True"
                                Placement="Bottom"
                                PlacementTarget="{TemplateBinding}"
+                               ShouldUseOverlayLayer="True"
                                WindowManagerAddShadowHint="False">
                             <TimePickerPresenter Name="PART_PickerPresenter" />
                         </Popup>
@@ -203,24 +204,31 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Background"
-                        MaxHeight="398"
-                        Margin="15"
-                        Padding="{DynamicResource DateTimeFlyoutBorderPadding}"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        BoxShadow="{DynamicResource SukiPopupShadow}"
-                        CornerRadius="{TemplateBinding CornerRadius}">
-                    <Border.Styles>
-                        <Style Selector="RepeatButton">
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                        <Style Selector="RepeatButton:pointerover">
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                    </Border.Styles>
-                    <Grid Name="ContentPanel" RowDefinitions="*,Auto">
+                <Panel MaxHeight="398" Margin="15">
+                    <Border BoxShadow="{DynamicResource SukiPopupShadow}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border Name="Background"
+                            ClipToBounds="True"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border.Styles>
+                            <Style Selector="RepeatButton">
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                            <Style Selector="RepeatButton:pointerover">
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                        </Border.Styles>
+                        <Panel>
+                            <suki:GlassCard IsAnimated="False"
+                                            Padding="0"
+                                            BorderThickness="1"
+                                            ClipToBounds="True"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            BlurBackground="True"
+                                            BlurBackgroundTint="HigherContrastTint" />
+                            <Grid Name="ContentPanel"
+                                  Margin="{DynamicResource DateTimeFlyoutBorderPadding}"
+                                  RowDefinitions="*,Auto">
                         <Grid Name="PART_PickerContainer">
                             <Grid.OpacityMask>
                                 <LinearGradientBrush StartPoint="48%,0%" EndPoint="50%,100%">
@@ -393,8 +401,10 @@
                                           Foreground="{DynamicResource SukiPrimaryColor}" />
                             </Button>
                         </Grid>
-                    </Grid>
-                </Border>
+                            </Grid>
+                        </Panel>
+                    </Border>
+                </Panel>
             </ControlTemplate>
         </Setter>
 

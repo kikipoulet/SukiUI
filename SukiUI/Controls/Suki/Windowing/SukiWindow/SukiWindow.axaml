@@ -42,7 +42,8 @@
                     <Panel Background="Transparent"
                            IsHitTestVisible="False"
                            Margin="{TemplateBinding WindowDecorationMargin}" />
-                    <suki:SukiMainHost BackgroundAnimationEnabled="{TemplateBinding BackgroundAnimationEnabled}"
+                    <VisualLayerManager Name="PART_VisualLayerManager" IsHitTestVisible="True">
+                        <suki:SukiMainHost BackgroundAnimationEnabled="{TemplateBinding BackgroundAnimationEnabled}"
                                        BackgroundForceSoftwareRendering="{TemplateBinding BackgroundForceSoftwareRendering}"
                                        BackgroundShaderCode="{TemplateBinding BackgroundShaderCode}"
                                        BackgroundShaderFile="{TemplateBinding BackgroundShaderFile}"
@@ -202,6 +203,7 @@
                                               IsHitTestVisible="True" />
                         </DockPanel>
                     </suki:SukiMainHost>
+                    </VisualLayerManager>
                 </Panel>
             </ControlTemplate>
         </Setter>

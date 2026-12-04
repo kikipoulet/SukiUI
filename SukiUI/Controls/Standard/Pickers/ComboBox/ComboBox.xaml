@@ -160,7 +160,8 @@
                                    Grid.Column="0"
                                    MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
                                    HorizontalOffset="-5"
-                                   PlacementTarget="{TemplateBinding}">
+                                   PlacementTarget="{TemplateBinding}"
+                                   ShouldUseOverlayLayer="True">
                                 <!--  Plain Border: RenderTransform is render-only (no relayout per
                                       frame) and safe for direct writes, unlike LayoutTransformControl
                                       which rebuilds its own RenderTransform on arrange.  -->
@@ -170,29 +171,38 @@
                                             MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                             Padding="5,10,5,5">
                                         <Panel>
-                                            <Border Margin="10,-10,0,10"
-                                                    Background="{DynamicResource SukiPopupBackground}"
+                                            <Border Name="PART_ShadowBorder"
+                                                    Margin="10,-10,0,10"
                                                     BoxShadow="{DynamicResource SukiSmallPopupShadow}"
+                                                    CornerRadius="{DynamicResource SmallCornerRadius}" />
+                                            <Border Margin="10,-10,0,10"
                                                     ClipToBounds="True"
                                                     CornerRadius="{DynamicResource SmallCornerRadius}">
-                                                <Panel Background="{DynamicResource PopupGradientBrush}">
-                                                    <suki:GlassCard IsAnimated="False"
-                                                                    CornerRadius="{DynamicResource SmallCornerRadius}" />
+                                                <Panel>
+                                                    <suki:GlassCard Name="PART_GlassBackground"
+                                                                    IsAnimated="False"
+                                                                    Padding="0"
+                                                                    ClipToBounds="True"
+                                                                    CornerRadius="{DynamicResource SmallCornerRadius}"
+                                                                    BlurBackground="True"
+                                                                    BlurBackgroundTint="HigherContrastTint" />
                                                     <!--
                                                         AllowAutoHide is off here on purpose: the drop-down is
                                                         transient, so the thin collapsed thumb would give no hint
                                                         that the list continues below the fold.
                                                     -->
-                                                    <ScrollViewer
-                                                        AllowAutoHide="False"
-                                                        HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
-                                                        IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}"
-                                                        IsScrollChainingEnabled="False"
-                                                        VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                                    <Border Name="PART_PopupContent">
+                                                        <ScrollViewer
+                                                            AllowAutoHide="False"
+                                                            HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                                            IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}"
+                                                            IsScrollChainingEnabled="False"
+                                                            VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
 
-                                                        <ItemsPresenter Name="PART_ItemsPresenter"
-                                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
-                                                    </ScrollViewer>
+                                                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                                        </ScrollViewer>
+                                                    </Border>
                                                 </Panel>
                                             </Border>
                                         </Panel>

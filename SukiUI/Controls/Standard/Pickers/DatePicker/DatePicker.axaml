@@ -120,6 +120,7 @@
                                IsLightDismissEnabled="True"
                                Placement="Bottom"
                                PlacementTarget="{TemplateBinding}"
+                               ShouldUseOverlayLayer="True"
                                WindowManagerAddShadowHint="False">
                             <DatePickerPresenter Name="PART_PickerPresenter" />
                         </Popup>
@@ -149,16 +150,25 @@
         <Setter Property="Background" Value="{DynamicResource ThemeBackgroundBrush}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Background"
-                        MaxWidth="350"
-                        MaxHeight="260"
-                        Margin="0,10"
-                        Padding="{DynamicResource DateTimeFlyoutBorderPadding}"
-                        BorderBrush="{DynamicResource SukiBorderBrush}"
-                        BorderThickness="2"
-                        BoxShadow="{DynamicResource SukiPopupShadow}"
-                        Classes="Card">
-                    <Grid Name="ContentRoot" RowDefinitions="*,Auto">
+                <Panel MaxWidth="350"
+                       MaxHeight="260"
+                       Margin="15,10">
+                    <Border BoxShadow="{DynamicResource SukiPopupShadow}"
+                            CornerRadius="{DynamicResource MediumCornerRadius}" />
+                    <Border Name="Background"
+                            ClipToBounds="True"
+                            CornerRadius="{DynamicResource MediumCornerRadius}">
+                        <Panel>
+                            <suki:GlassCard IsAnimated="False"
+                                            Padding="0"
+                                            BorderThickness="1"
+                                            ClipToBounds="True"
+                                            CornerRadius="{DynamicResource MediumCornerRadius}"
+                                            BlurBackground="True"
+                                            BlurBackgroundTint="HigherContrastTint" />
+                            <Grid Name="ContentRoot"
+                                  Margin="{DynamicResource DateTimeFlyoutBorderPadding}"
+                                  RowDefinitions="*,Auto">
                         <Grid Name="PART_PickerContainer" Margin="0,-15,0,15">
                             <Grid.OpacityMask>
                                 <LinearGradientBrush StartPoint="48%,0%" EndPoint="50%,100%">
@@ -305,8 +315,10 @@
                             </Button>
 
                         </StackPanel>
-                    </Grid>
-                </Border>
+                            </Grid>
+                        </Panel>
+                    </Border>
+                </Panel>
             </ControlTemplate>
         </Setter>
     </ControlTheme>

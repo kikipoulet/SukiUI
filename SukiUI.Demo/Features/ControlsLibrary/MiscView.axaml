@@ -87,13 +87,9 @@
                         <DropDownButton VerticalAlignment="Top" Content="Click To Open">
                             <DropDownButton.Flyout>
                                 <Flyout>
-                                    <Border Padding="10"
-                                            Classes="Card"
-                                            CornerRadius="8">
-                                        <TextBlock Foreground="{DynamicResource SukiText}">
-                                            Dropdown button content.
-                                        </TextBlock>
-                                    </Border>
+                                    <TextBlock Foreground="{DynamicResource SukiText}">
+                                        Dropdown button content.
+                                    </TextBlock>
                                 </Flyout>
                             </DropDownButton.Flyout>
                         </DropDownButton>

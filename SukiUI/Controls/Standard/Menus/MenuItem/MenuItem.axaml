@@ -71,7 +71,7 @@
 
     <ControlTheme x:Key="SukiMenuItemStyle" TargetType="MenuItem">
 
-        <Setter Property="Background" Value="{DynamicResource SukiBackground}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="FontSize" Value="{DynamicResource SukiCompactness.MenuItem.FontSize}" />
         <Setter Property="Margin" Value="0" />
@@ -195,26 +195,34 @@
                                 IsLightDismissEnabled="False"
                                 OverlayInputPassThroughElement="{Binding $parent[MenuItem]}"
                                 Placement="RightEdgeAlignedTop"
+                                ShouldUseOverlayLayer="True"
                                 VerticalOffset="-1">
                             <LayoutTransformControl Name="PART_LayoutTransform" RenderTransformOrigin="0%, 0%">
                                 <Panel Margin="0,-8,0,0">
-                                    <Border Margin="16,8,8,8"
+                                    <Border Name="PART_ShadowBorder"
+                                            Margin="16,8,8,8"
                                             BoxShadow="{DynamicResource SukiPopupShadow}"
                                             CornerRadius="{DynamicResource SukiCompactness.MenuItem.Popup.Shadow.CornerRadius}" />
 
                                     <Border Name="PART_Border"
                                             Margin="16,8,8,8"
-                                            Background="{DynamicResource SukiCardBackground}"
-                                            BorderBrush="{DynamicResource SukiMenuBorderBrush}"
-                                            BorderThickness="1"
-                                            BoxShadow="{DynamicResource SukiPopupShadow}"
                                             ClipToBounds="True"
                                             CornerRadius="{DynamicResource SukiCompactness.MenuItem.Popup.CornerRadius}">
-                                        <Panel Background="{DynamicResource PopupGradientBrush}">
-                                            <ScrollViewer theme:MenuPopupSizing.ConstrainToScreen="True"
-                                                          Theme="{StaticResource SukiMenuScrollViewer}">
-                                                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
-                                            </ScrollViewer>
+                                        <Panel>
+                                            <controls:GlassCard Name="PART_GlassBackground"
+                                                                IsAnimated="False"
+                                                                Padding="0"
+                                                                BorderThickness="1"
+                                                                ClipToBounds="True"
+                                                                CornerRadius="{DynamicResource SukiCompactness.MenuItem.Popup.CornerRadius}"
+                                                                BlurBackground="True"
+                                                                BlurBackgroundTint="HigherContrastTint" />
+                                            <Border Name="PART_PopupContent">
+                                                <ScrollViewer theme:MenuPopupSizing.ConstrainToScreen="True"
+                                                              Theme="{StaticResource SukiMenuScrollViewer}">
+                                                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                                </ScrollViewer>
+                                            </Border>
                                         </Panel>
                                     </Border>
                                 </Panel>

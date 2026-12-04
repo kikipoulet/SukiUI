@@ -40,6 +40,11 @@ namespace SukiUI.Motion
         /// <summary>The children of the popup's items panel, for a cascade.</summary>
         public MotionItems Items { get; }
 
+        /// <summary>A visual resolved from the popup's root at animation start — returns null to
+        /// make the action a no-op (e.g. an optional frosted backdrop or content wrapper).</summary>
+        public MotionTarget FromRoot(Func<Control, Visual?> resolve) => MotionTarget.FromContext((ctx, _) =>
+            PopupRuntime.For(ctx.ControlVisual, Def)?.RootControl is { } root ? resolve(root) : null);
+
         /// <summary>The popup is a named <see cref="Popup"/> of the control's template.</summary>
         public PopupSection<TControl, TProfile> PopupPart(string name) => PopupPart(_ => name);
 
@@ -81,6 +86,25 @@ namespace SukiUI.Motion
         public PopupSection<TControl, TProfile> OpenWhen(Func<TControl, AvaloniaProperty?> property)
         {
             Def.OpenProperty = host => property((TControl)host);
+            return this;
+        }
+
+        /// <summary>The popup is opened externally (Flyout, MenuFlyout…): the section tracks
+        /// the resolved <see cref="Popup"/>'s own <c>IsOpen</c> instead of a property on the host.</summary>
+        public PopupSection<TControl, TProfile> OpenWithPopup()
+        {
+            Def.OpenWithPopup = true;
+            return this;
+        }
+
+        /// <summary>The popup closes itself (ContextMenu, Flyout, MenuFlyout…): the section subscribes
+        /// to a cancellable closing event via <paramref name="subscribeClosing"/>, cancels it while the
+        /// closing motion plays, and lets the popup really close at its end. A deactivated window is
+        /// never held — the popup closes at once.</summary>
+        public PopupSection<TControl, TProfile> HoldOpenThroughCollapse(
+            Func<TControl, Popup, EventHandler<CancelEventArgs>, IDisposable?> subscribeClosing)
+        {
+            Def.SubscribeClosing = (host, popup, handler) => subscribeClosing((TControl)host, popup, handler);
             return this;
         }
 
@@ -149,11 +173,13 @@ namespace SukiUI.Motion
         /// <summary>A ContextMenu closes itself (light dismiss): its <c>Closing</c> is cancelled
         /// while the closing motion plays, and the menu really closes at its end. A deactivated
         /// window is never held — the menu closes at once.</summary>
-        public static PopupSection<ContextMenu, TProfile> HoldOpenThroughCollapse<TProfile>(this PopupSection<ContextMenu, TProfile> section)
-        {
-            section.Def.HoldClosing = true;
-            return section;
-        }
+        public static PopupSection<ContextMenu, TProfile> HoldOpenThroughCollapse<TProfile>(this PopupSection<ContextMenu, TProfile> section) =>
+            section.HoldOpenThroughCollapse((menu, _, handler) =>
+            {
+                CancelEventHandler cancelHandler = (s, e) => handler(s, e);
+                menu.Closing += cancelHandler;
+                return new Unsubscriber(() => menu.Closing -= cancelHandler);
+            });
     }
 
     internal sealed class PopupDef : ISectionDef
@@ -162,12 +188,13 @@ namespace SukiUI.Motion
         public string? RootName;
         public string? ItemsPresenterName;
         public Func<TemplatedControl, AvaloniaProperty?>? OpenProperty;
+        public bool OpenWithPopup;
         public Action<TemplatedControl>? CloseHost;
         public Func<TemplatedControl, bool>? CloseOnOutsidePress;
         public Func<TemplatedControl, bool>? KeepPressesInside;
         public Func<TemplatedControl, bool>? CloseWhenItemClicked;
         public bool CloseOnDeactivated;
-        public bool HoldClosing;
+        public Func<TemplatedControl, Popup, EventHandler<CancelEventArgs>, IDisposable?>? SubscribeClosing;
         public readonly ReactionDef Open = new();
         public readonly ReactionDef Close = new();
 
@@ -177,8 +204,8 @@ namespace SukiUI.Motion
                 throw new InvalidOperationException("Popup() needs PopupPart(...) or ResolvedBy(...).");
             if (RootName is null)
                 throw new InvalidOperationException("Popup() needs RootPart(...).");
-            if (OpenProperty is null)
-                throw new InvalidOperationException("Popup() needs OpenWhen(...).");
+            if (OpenProperty is null && !OpenWithPopup)
+                throw new InvalidOperationException("Popup() needs OpenWhen(...) or OpenWithPopup().");
             Open.Validate();
             Close.Validate();
         }
@@ -195,19 +222,21 @@ namespace SukiUI.Motion
         private readonly TemplatedControl _host;
         private readonly PopupDef _def;
         private readonly Func<MotionContext> _createContext;
-        private readonly AvaloniaProperty _openProperty;
+        private readonly AvaloniaProperty? _openProperty;
 
         private Popup? _popup;
         private Control? _root;
         private ItemsPresenter? _itemsPresenter;
+        private IDisposable? _closingSubscription;
         private Run? _current;
         private ReactionDef? _pending;   // parked while the popup content does not resolve yet
         private bool _pendingHostOpen;   // the host intent the parked reaction was played for
+        private bool _selfOpening;       // our own reveal inside beforeStart
         private bool _selfClosing;       // our own close at the end of the closing motion
         private TopLevel? _ambient;
         private Window? _window;
 
-        private PopupRuntime(TemplatedControl host, PopupDef def, Func<MotionContext> createContext, AvaloniaProperty openProperty)
+        private PopupRuntime(TemplatedControl host, PopupDef def, Func<MotionContext> createContext, AvaloniaProperty? openProperty)
         {
             _host = host;
             _def = def;
@@ -220,8 +249,6 @@ namespace SukiUI.Motion
             host.AttachedToVisualTree += OnHostAttachedToVisualTree;
             host.DetachedFromVisualTree += OnHostDetachedFromVisualTree;
             host.PropertyChanged += OnHostPropertyChanged;
-            if (def.HoldClosing && host is ContextMenu menu)
-                menu.Closing += OnMenuClosing;
 
             ResolveParts(); // the template may already be applied
             WireAmbient();
@@ -229,6 +256,8 @@ namespace SukiUI.Motion
 
         public static PopupRuntime? Create(TemplatedControl host, PopupDef def, Func<MotionContext> createContext)
         {
+            if (def.OpenWithPopup)
+                return new PopupRuntime(host, def, createContext, openProperty: null);
             var openProperty = def.OpenProperty!(host);
             if (openProperty is null || openProperty.PropertyType != typeof(bool))
             {
@@ -256,14 +285,18 @@ namespace SukiUI.Motion
             return panel.Children.ToArray<Visual>();
         }
 
-        private bool HostIsOpen() => _host.GetValue(_openProperty) is true;
+        private bool HostIsOpen() => _openProperty is not null
+            ? _host.GetValue(_openProperty) is true
+            : _popup is { IsOpen: true };
 
         private void CloseHost()
         {
             if (_def.CloseHost is { } close)
                 close(_host);
-            else
+            else if (_openProperty is not null)
                 _host.SetValue(_openProperty, false);
+            else if (_popup is { IsOpen: true } popup)
+                popup.IsOpen = false;
         }
 
         // ---- playing --------------------------------------------------------------------
@@ -315,25 +348,50 @@ namespace SukiUI.Motion
 
         private void Show()
         {
-            if (_popup is { } popup)
-                popup.IsOpen = true;
+            if (_popup is { IsOpen: false } popup)
+            {
+                _selfOpening = true;
+                try { popup.IsOpen = true; }
+                finally { _selfOpening = false; }
+            }
+        }
+
+        private void ClearBlur()
+        {
+            if (_root is not { } root)
+                return;
+            SukiMotion.BlurProperty.Write(root, 0.0); // no shader left behind
+            foreach (var visual in root.GetVisualDescendants())
+            {
+                if (visual is Control { Name: "PART_PopupContent" } content)
+                {
+                    SukiMotion.BlurProperty.Write(content, 0.0);
+                    break;
+                }
+            }
         }
 
         /// <summary>The end of the closing motion — the only legitimate close.</summary>
         private void Hide()
         {
-            if (_root is { } root)
-                SukiMotion.BlurProperty.Write(root, 0.0); // no shader left behind
-            if (_popup is { IsOpen: true } popup)
+            ClearBlur();
+            if (_popup is { } popup && PopupIsShown)
             {
                 _selfClosing = true;
-                try { popup.IsOpen = false; }
+                try
+                {
+                    if (popup.IsOpen)
+                        popup.IsOpen = false;
+                    else
+                        popup.Close();
+                }
                 finally { _selfClosing = false; }
             }
         }
 
         private void InstantClose() => StopAndRest(() =>
         {
+            ClearBlur();
             if (_popup is { IsOpen: true } popup)
                 popup.IsOpen = false;
         });
@@ -361,6 +419,7 @@ namespace SukiUI.Motion
                 return;
             popup.PropertyChanged += OnPopupPropertyChanged;
             popup.Opened += OnPopupOpened;
+            EnsureClosingSubscription();
             // On the Popup itself: events from its content bubble through it to the host.
             popup.AddHandler(InputElement.PointerPressedEvent, OnPopupPointerPressed);
             popup.AddHandler(InputElement.PointerReleasedEvent, OnPopupPointerReleased, handledEventsToo: true);
@@ -371,6 +430,12 @@ namespace SukiUI.Motion
                     ? root.GetLogicalDescendants().OfType<ItemsPresenter>().FirstOrDefault(i => i.Name == name)
                     : null;
             }
+        }
+
+        private void EnsureClosingSubscription()
+        {
+            if (_closingSubscription is null && _popup is { } popup && _def.SubscribeClosing is { } subscribe)
+                _closingSubscription = subscribe(_host, popup, OnClosing);
         }
 
         private Control? FindRoot(Popup popup)
@@ -384,6 +449,8 @@ namespace SukiUI.Motion
 
         private void UnwirePopup()
         {
+            _closingSubscription?.Dispose();
+            _closingSubscription = null;
             if (_popup is { } popup)
             {
                 popup.PropertyChanged -= OnPopupPropertyChanged;
@@ -408,7 +475,7 @@ namespace SukiUI.Motion
 
         private void OnHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property != _openProperty)
+            if (_openProperty is null || e.Property != _openProperty)
                 return;
             if (e.NewValue is true)
                 Play(_def.Open);
@@ -427,7 +494,7 @@ namespace SukiUI.Motion
 
         private void OnHostAttachedToLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
         {
-            // A code-built popup (ContextMenu) parents its host only at the first open.
+            // A code-built popup (ContextMenu, Flyout) parents its host only at the first open.
             ResolveParts();
             StartPending();
         }
@@ -438,6 +505,7 @@ namespace SukiUI.Motion
         {
             StopAndRest(() =>
             {
+                ClearBlur();
                 if (_popup is { IsOpen: true } popup)
                     popup.IsOpen = false;
             });
@@ -446,19 +514,24 @@ namespace SukiUI.Motion
 
         private void OnPopupPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property != Popup.IsOpenProperty || e.NewValue is not false || _selfClosing)
+            // If Closing cancelled a direct Popup.IsOpen = false (e.g. MenuFlyoutPresenter.Close),
+            // Popup.CloseCore has already restored Popup.IsOpen to true before this handler runs.
+            if (e.Property != Popup.IsOpenProperty || e.NewValue is not false || _selfClosing || _popup is { IsOpen: true })
                 return;
             // The section is the only legitimate closer: reaching here with the host still
             // open means the popup closed behind its back (window teardown…). Sync at once.
-            if (HostIsOpen())
+            if (_openProperty is not null && HostIsOpen())
                 StopAndRest(CloseHost);
+            else if (_openProperty is null)
+                StopAndRest(ClearBlur);
         }
 
         private void OnPopupOpened(object? sender, EventArgs e)
         {
-            // Safety net: something opened the popup without going through the host property.
-            // Never while a motion is current: Opened also fires inside our own reveal.
-            if (HostIsOpen() && _current is null)
+            EnsureClosingSubscription();
+            // Externally-opened popups (Flyout, MenuFlyout) and safety net for hosts whose popup
+            // opened without going through the host property. Never re-enter our own reveal.
+            if (!_selfOpening && HostIsOpen() && _current is not { IsAlive: true })
                 Play(_def.Open);
         }
 
@@ -483,17 +556,32 @@ namespace SukiUI.Motion
                 CloseHost(); // the animated close follows through the property change
         }
 
-        private void OnMenuClosing(object? sender, CancelEventArgs e)
+        private bool PopupIsShown =>
+            _popup is { IsOpen: true }
+            || (_popup is not null && _root is { } root && TopLevel.GetTopLevel(root) is not null);
+
+        private void OnClosing(object? sender, CancelEventArgs e)
         {
             // Hold the popup open through the collapse — unless the closing motion itself is
             // closing it, or the window was deactivated (close at once, never animate there).
-            e.Cancel = !_selfClosing && HostWindowActive() && _popup is { IsOpen: true };
-            if (e.Cancel)
-                Close();
+            // PopupIsShown handles MenuFlyoutPresenter.Close(), which writes Popup.IsOpen = false
+            // before Popup.CloseCore raises Closing — and Avalonia's CloseCore returns without
+            // restoring IsOpen on cancel, so we restore it while the collapse plays.
+            e.Cancel = !_selfClosing && HostWindowActive() && PopupIsShown;
+            if (!e.Cancel)
+                return;
+            if (_popup is { IsOpen: false } popup)
+            {
+                _selfOpening = true;
+                try { popup.SetCurrentValue(Popup.IsOpenProperty, true); }
+                finally { _selfOpening = false; }
+            }
+            if (!(_current is { IsAlive: true } current && current.Definition == _def.Close))
+                Play(_def.Close);
         }
 
         private bool HostWindowActive() =>
-            _host.GetLogicalParent() is not Popup { PlacementTarget: { } target }
+            (_popup ?? _host.GetLogicalParent() as Popup) is not { PlacementTarget: { } target }
             || TopLevel.GetTopLevel(target) is not Window window
             || window.IsActive;
 
@@ -548,13 +636,11 @@ namespace SukiUI.Motion
             _host.AttachedToVisualTree -= OnHostAttachedToVisualTree;
             _host.DetachedFromVisualTree -= OnHostDetachedFromVisualTree;
             _host.PropertyChanged -= OnHostPropertyChanged;
-            if (_host is ContextMenu menu)
-                menu.Closing -= OnMenuClosing;
             UnwireAmbient();
             _pending = null;
             var popup = _popup;
             UnwirePopup();
-            if (popup is not null)
+            if (popup is not null && _openProperty is not null)
                 popup.IsOpen = HostIsOpen();
             if (ByHost.TryGetValue(_host, out var list))
                 list.Remove(this);

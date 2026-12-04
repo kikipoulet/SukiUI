@@ -18,6 +18,23 @@ namespace SukiUI.ControlsAnimation
         public static readonly AttachedProperty<bool> EnableProperty =
             RegisterEnable<SukiContextMenuMotion, ContextMenu>();
 
+        static SukiContextMenuMotion()
+        {
+            // ContextMenu and ToolTip create their Popup in code and assign PlacementTarget
+            // right after Child and before Popup.IsOpen = true. Hosting them in the window's
+            // OverlayLayer lets GlassCard's BackdropEffect blur the window behind them.
+            Popup.PlacementTargetProperty.Changed.AddClassHandler<Popup>((popup, e) =>
+            {
+                if (popup.Child is ContextMenu or ToolTip && e.NewValue is Control target)
+                {
+                    bool useOverlay = TopLevel.GetTopLevel(target) is not PopupRoot;
+                    popup.SetCurrentValue(Popup.ShouldUseOverlayLayerProperty, useOverlay);
+                }
+            });
+        }
+
+        internal static void EnsureInitialized() { }
+
         public static bool GetEnable(ContextMenu element) => element.GetValue(EnableProperty);
         public static void SetEnable(ContextMenu element, bool value) => element.SetValue(EnableProperty, value);
 

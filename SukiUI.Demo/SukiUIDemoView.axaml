@@ -55,22 +55,7 @@
             <avalonia:MaterialIcon Foreground="{DynamicResource SukiText}" Kind="Cog" />
             <Button.Flyout>
                 <Flyout>
-                    <Panel>
-
-                        <Border Margin="20"
-                                BoxShadow="{DynamicResource SukiPopupShadow}"
-                                CornerRadius="20" />
-
-                        <Border MinWidth="350"
-                                Margin="20"
-                                Background="{DynamicResource SukiCardBackground}"
-                                BorderBrush="{DynamicResource SukiLightBorderBrush}"
-                                BorderThickness="1"
-                                ClipToBounds="True"
-                                CornerRadius="15">
-                            <Border Padding="15" Background="{DynamicResource PopupGradientBrush}">
-
-                                <StackPanel Margin="0,0,0,0" Spacing="20">
+                    <StackPanel MinWidth="350" Spacing="20">
 
                                     <Grid ColumnDefinitions="*,20,*">
 
@@ -186,11 +171,7 @@
 
                                         </DockPanel>
                                     </suki:GlassCard>
-                                </StackPanel>
-
-                            </Border>
-                        </Border>
-                    </Panel>
+                    </StackPanel>
                 </Flyout>
             </Button.Flyout>
         </Button>

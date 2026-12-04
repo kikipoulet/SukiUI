@@ -264,4 +264,27 @@ namespace SukiUI.Motion
             return effect;
         }
     }
+
+    /// <summary>
+    /// Owned instances for the <see cref="Visual.BackdropEffect"/> slot (Avalonia 12.2+),
+    /// mirroring <see cref="OwnedEffects"/>: never mutates a shared template/style BlurEffect,
+    /// copying it into a per-visual instance on first write.
+    /// </summary>
+    internal static class OwnedBackdropEffects
+    {
+        private static readonly ConditionalWeakTable<Visual, BlurEffect> Owned = new();
+
+        internal static BlurEffect Blur(Visual t)
+        {
+            if (t.BackdropEffect is BlurEffect existing && IsOwned(t, existing))
+                return existing;
+            var own = new BlurEffect { Radius = (t.BackdropEffect as BlurEffect)?.Radius ?? 0.0 };
+            Owned.AddOrUpdate(t, own);
+            t.BackdropEffect = own;
+            return own;
+        }
+
+        private static bool IsOwned(Visual t, BlurEffect effect) =>
+            Owned.TryGetValue(t, out var owned) && ReferenceEquals(owned, effect);
+    }
 }

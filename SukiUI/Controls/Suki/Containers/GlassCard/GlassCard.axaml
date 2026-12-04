@@ -39,19 +39,21 @@
                         </Border.BackdropEffect>
                     </Border>
 
-                    <suki:GlassCardBorder Name="PART_BorderCard"
-                                          Classes="GlassCardBorderPartCard"
-                                          RenderTransformOrigin="50%,50%"
-                                          Transitions="{StaticResource SukiGlassCardBorderTransitions}"
-                                          Background="{TemplateBinding Background}"
-                                          LightBorderBrush="{TemplateBinding BorderBrush}"
-                                          UseDarkBorder="{DynamicResource IsDark}"
-                                          DarkBorderStartColor="{DynamicResource SukiLiquid1}"
-                                          DarkBorderEndColor="{DynamicResource SukiLiquid2}"
-                                          BorderThickness="{TemplateBinding BorderThickness}"
-                                          ClipToBounds="{TemplateBinding ClipToBounds}"
-                                          CornerRadius="{TemplateBinding CornerRadius}"
-                                          Opacity="{DynamicResource GlassOpacity}" />
+                    <Panel Name="PART_CardChrome">
+                        <suki:GlassCardBorder Name="PART_BorderCard"
+                                              Classes="GlassCardBorderPartCard"
+                                              RenderTransformOrigin="50%,50%"
+                                              Transitions="{StaticResource SukiGlassCardBorderTransitions}"
+                                              Background="{TemplateBinding Background}"
+                                              LightBorderBrush="{TemplateBinding BorderBrush}"
+                                              UseDarkBorder="{DynamicResource IsDark}"
+                                              DarkBorderStartColor="{DynamicResource SukiLiquid1}"
+                                              DarkBorderEndColor="{DynamicResource SukiLiquid2}"
+                                              BorderThickness="{TemplateBinding BorderThickness}"
+                                              ClipToBounds="{TemplateBinding ClipToBounds}"
+                                              CornerRadius="{TemplateBinding CornerRadius}"
+                                              Opacity="{DynamicResource GlassOpacity}" />
+                    </Panel>
 
                     <Border Name="PART_ClipBorder"
                             Transitions="{StaticResource SukiGlassCardClipBorderTransitions}"

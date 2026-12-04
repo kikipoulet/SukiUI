@@ -107,6 +107,18 @@ public static class MenuPopupSizing
     private static double GetAvailableHeight(Control control)
     {
         var root = TopLevel.GetTopLevel(control);
+        var inset = GetScreenInset(control);
+
+        // When hosted in the window's OverlayLayer (e.g. frosted MenuFlyout), the popup is
+        // constrained to the overlay's own bounds rather than the monitor's work area.
+        if (root is not PopupRoot)
+        {
+            var overlayHeight = OverlayLayer.GetOverlayLayer(control)?.Bounds.Height;
+            if (overlayHeight is > 0 && double.IsFinite(overlayHeight.Value))
+                return overlayHeight.Value - inset;
+            if (root is not null && root.ClientSize.Height > 0 && double.IsFinite(root.ClientSize.Height))
+                return root.ClientSize.Height - inset;
+        }
 
         // From inside popup content this returns the PopupRoot, not the window that owns it. The owner
         // is what has a real on-screen position to resolve a monitor from.
@@ -119,7 +131,7 @@ public static class MenuPopupSizing
             return double.PositiveInfinity;
         }
 
-        var available = (screen.WorkingArea.Height / screen.Scaling) - GetScreenInset(control);
+        var available = (screen.WorkingArea.Height / screen.Scaling) - inset;
 
         // MaxHeight applies in the content's own coordinate space, which sits underneath the scale
         // Popup.InheritsTransform hands the host (see PopupBehaviorStyles.axaml). Without dividing it

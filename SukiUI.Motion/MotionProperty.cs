@@ -147,6 +147,11 @@ namespace SukiUI.Motion
         public static readonly MotionProperty<double> BlurProperty =
             new RenderMotionProperty("Blur", ReadBlur, WriteBlur);
 
+        /// <summary>Backdrop Gaussian blur radius in DIPs (<see cref="Visual.BackdropEffect"/>).
+        /// Below 0.5 the BlurEffect leaves the BackdropEffect slot.</summary>
+        public static readonly MotionProperty<double> BackdropBlurProperty =
+            new RenderMotionProperty("BackdropBlur", ReadBackdropBlur, WriteBackdropBlur);
+
         /// <summary>Drop-shadow opacity (0..1). Below 0.02 the DropShadowEffect leaves the slot.</summary>
         public static readonly MotionProperty<double> ShadowOpacityProperty =
             new RenderMotionProperty("ShadowOpacity",
@@ -175,6 +180,16 @@ namespace SukiUI.Motion
                 OwnedEffects.Blur(t).Radius = v;
             else if (t.Effect is BlurEffect)
                 t.Effect = null;
+        }
+
+        private static double ReadBackdropBlur(Visual t) => t.BackdropEffect is BlurEffect b ? b.Radius : 0.0;
+
+        private static void WriteBackdropBlur(Visual t, double v)
+        {
+            if (v >= 0.5)
+                OwnedBackdropEffects.Blur(t).Radius = v;
+            else if (t.BackdropEffect is BlurEffect)
+                t.BackdropEffect = null;
         }
     }
 }

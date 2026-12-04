@@ -1,4 +1,6 @@
-﻿<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:suki="https://github.com/kikipoulet/SukiUI">
     <Design.PreviewWith>
         <Border Width="300"
                 Padding="20"
@@ -43,18 +45,26 @@
                            MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
                            MaxHeight="{TemplateBinding MaxDropDownHeight}"
                            IsLightDismissEnabled="True"
-                           PlacementTarget="{TemplateBinding}">
+                           PlacementTarget="{TemplateBinding}"
+                           ShouldUseOverlayLayer="True">
                         <Border Margin="0,-15,0,0" Padding="5,10,5,5">
                             <Panel>
                                 <Border Margin="0,10,0,0"
-                                        Background="{DynamicResource SukiCardBackground}"
-                                        BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                                        BorderThickness="1,1,1,1"
                                         BoxShadow="{DynamicResource SukiPopupShadow}"
+                                        CornerRadius="{DynamicResource SmallCornerRadius}" />
+                                <Border Margin="0,10,0,0"
+                                        ClipToBounds="True"
                                         CornerRadius="{DynamicResource SmallCornerRadius}">
-                                    <Panel Background="{DynamicResource PopupGradientBrush}">
+                                    <Panel>
+                                        <suki:GlassCard IsAnimated="False"
+                                                        Padding="0"
+                                                        BorderThickness="1"
+                                                        ClipToBounds="True"
+                                                        CornerRadius="{DynamicResource SmallCornerRadius}"
+                                                        BlurBackground="True"
+                                                        BlurBackgroundTint="HigherContrastTint" />
                                         <ListBox Name="PART_SelectingItemsControl"
-                                                 Background="{TemplateBinding Background}"
+                                                 Background="Transparent"
                                                  BorderThickness="0"
                                                  Foreground="{TemplateBinding Foreground}"
                                                  ItemTemplate="{TemplateBinding ItemTemplate}"

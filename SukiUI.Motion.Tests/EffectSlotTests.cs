@@ -39,6 +39,49 @@ public class EffectSlotTests
         Assert.Equal(4, Assert.IsType<BlurEffect>(second.Effect).Radius);
     }
 
+    [AvaloniaFact]
+    public void Animating_a_styled_backdrop_blur_does_not_touch_other_controls()
+    {
+        var first = new Border { Width = 50, Height = 50 };
+        var second = new Border { Width = 50, Height = 50 };
+        var panel = new StackPanel { Children = { first, second } };
+        using var h = new MotionHarness(panel);
+        h.Window.Styles.Add(new Style(x => x.OfType<Border>())
+        {
+            Setters = { new Setter(Visual.BackdropEffectProperty, new BlurEffect { Radius = 85 }) },
+        });
+        MotionHarness.Flush();
+        Assert.Same(first.BackdropEffect, second.BackdropEffect);
+
+        SukiMotion.BackdropBlurProperty.Write(first, 20);
+
+        Assert.Equal(20, Assert.IsType<BlurEffect>(first.BackdropEffect).Radius);
+        Assert.Equal(85, Assert.IsType<BlurEffect>(second.BackdropEffect).Radius);
+    }
+
+    [AvaloniaFact]
+    public void Backdrop_blur_ramps_smoothly_and_detaches_below_threshold()
+    {
+        var border = new Border { Width = 50, Height = 50 };
+        using var h = new MotionHarness(border);
+
+        _ = Motion.Of(border)
+            .Animate(SukiMotion.BackdropBlurProperty).From(0.0).To(85.0).Over(TimeSpan.FromMilliseconds(160))
+            .PlayAsync();
+
+        Assert.Null(border.BackdropEffect);
+        h.Frames(5);
+        Assert.InRange(SukiMotion.BackdropBlurProperty.Read(border), 20.0, 65.0);
+        h.Frames(8);
+        Assert.Equal(85.0, Assert.IsType<BlurEffect>(border.BackdropEffect).Radius, 1);
+
+        _ = Motion.Of(border)
+            .Animate(SukiMotion.BackdropBlurProperty).To(0.0).Over(TimeSpan.FromMilliseconds(160))
+            .PlayAsync();
+        h.Frames(12);
+        Assert.Null(border.BackdropEffect);
+    }
+
     private static (Border First, Border Second, MotionHarness Harness) TwoStyledBorders(IEffect effect)
     {
         var first = new Border { Width = 50, Height = 50 };

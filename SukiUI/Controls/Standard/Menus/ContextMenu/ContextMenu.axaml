@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:animations="clr-namespace:SukiUI.ControlsAnimation"
+                    xmlns:suki="https://github.com/kikipoulet/SukiUI"
                     xmlns:theme="clr-namespace:SukiUI.Theme">
     <ControlTheme x:Key="SukiContextMenuStyle" TargetType="ContextMenu">
         <!--  Same motion as the ComboBox drop-down, ContextMenu flavor: Avalonia owns
@@ -8,8 +9,8 @@
         <Setter Property="animations:SukiContextMenuMotion.Enable" Value="True" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
-        <Setter Property="Background" Value="{DynamicResource SukiCardBackground}" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}" />
         <Setter Property="BorderBrush" Value="{DynamicResource SukiMenuBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
@@ -19,26 +20,34 @@
                         Margin="1,0,0,0"
                         RenderTransformOrigin="0,0">
                     <Panel>
-                        <Border Margin="16"
+                        <Border Name="PART_ShadowBorder"
+                                Margin="16"
                                 BoxShadow="{DynamicResource SukiPopupShadow}"
                                 CornerRadius="{TemplateBinding CornerRadius}" />
                         <Border Margin="15"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
                                 ClipToBounds="True"
                                 CornerRadius="{TemplateBinding CornerRadius}">
-                            <Panel Background="{DynamicResource PopupGradientBrush}">
-                                <ScrollViewer theme:MenuPopupSizing.ConstrainToScreen="True"
-                                              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
-                                              Theme="{StaticResource SukiMenuScrollViewer}"
-                                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
-                                    <ItemsPresenter Name="PART_ItemsPresenter"
-                                                    Grid.IsSharedSizeScope="True"
-                                                    HorizontalAlignment="Left"
-                                                    ItemsPanel="{TemplateBinding ItemsPanel}"
-                                                    KeyboardNavigation.TabNavigation="Continue" />
-                                </ScrollViewer>
+                            <Panel>
+                                <suki:GlassCard Name="PART_GlassBackground"
+                                                IsAnimated="False"
+                                                Padding="0"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                ClipToBounds="True"
+                                                CornerRadius="{TemplateBinding CornerRadius}"
+                                                BlurBackground="True"
+                                                BlurBackgroundTint="HigherContrastTint" />
+                                <Border Name="PART_PopupContent">
+                                    <ScrollViewer theme:MenuPopupSizing.ConstrainToScreen="True"
+                                                  HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                                  Theme="{StaticResource SukiMenuScrollViewer}"
+                                                  VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                                        Grid.IsSharedSizeScope="True"
+                                                        HorizontalAlignment="Left"
+                                                        ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                        KeyboardNavigation.TabNavigation="Continue" />
+                                    </ScrollViewer>
+                                </Border>
                             </Panel>
                         </Border>
                     </Panel>

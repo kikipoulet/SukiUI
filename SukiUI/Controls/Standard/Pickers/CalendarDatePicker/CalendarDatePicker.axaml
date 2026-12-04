@@ -121,15 +121,21 @@
                         <Popup Name="PART_Popup"
                                Grid.Column="0" Topmost="False"
                                IsLightDismissEnabled="True"
-                               PlacementTarget="{TemplateBinding}">
+                               PlacementTarget="{TemplateBinding}"
+                               ShouldUseOverlayLayer="True">
 
-                            <Border Margin="15"
-
-                                    Background="{DynamicResource SukiStrongBackground}"
-                                    BoxShadow="{DynamicResource SukiPopupShadow}"
-                                    CornerRadius="14">
+                            <Panel Margin="15">
+                                <Border BoxShadow="{DynamicResource SukiPopupShadow}"
+                                        CornerRadius="14" />
                                 <Border CornerRadius="14" ClipToBounds="True">
-                                    <Panel Background="{DynamicResource PopupGradientBrush}">
+                                    <Panel>
+                                        <suki:GlassCard IsAnimated="False"
+                                                        Padding="0"
+                                                        BorderThickness="1"
+                                                        ClipToBounds="True"
+                                                        CornerRadius="14"
+                                                        BlurBackground="True"
+                                                        BlurBackgroundTint="HigherContrastTint" />
                                         <Calendar Margin="15,8,8,12" Name="PART_Calendar"
                                                   DisplayDate="{TemplateBinding DisplayDate}"
                                                   DisplayDateEnd="{TemplateBinding DisplayDateEnd}"
@@ -140,7 +146,7 @@
                                                   SelectedDate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedDate, Mode=TwoWay}" />
                                     </Panel>
                                 </Border>
-                            </Border>
+                            </Panel>
 
                         </Popup>
                     </Grid>
