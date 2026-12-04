@@ -242,16 +242,13 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SukiLightBorderBrush}" />
         </Style>
 
-        <Style Selector="^:disabled">
+        <!-- The popup cascade animates the menu item itself. Dim the template independently. -->
+        <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="{DynamicResource ThemeDisabledOpacity}" />
         </Style>
 
         <Style Selector="^:icon /template/ ContentPresenter#PART_IconPresenter">
             <Setter Property="IsVisible" Value="True" />
-        </Style>
-
-        <Style Selector="^:not(.Menu):disabled">
-            <Setter Property="Opacity" Value="{DynamicResource ThemeDisabledOpacity}" />
         </Style>
 
         <Style Selector="^:empty /template/ PathIcon#PART_RightArrow">
