@@ -239,7 +239,7 @@
                                         <StackPanel Margin="0,20">
                                         <touch:ClickToEditTextControl CornerRadius="25,25,0,0" Text="Super Company V3" Subtitle="Project Title" DialogManager="{Binding DialogManager}" />
                                       
-                                        <mobilePicker:MobilePicker DialogManager="{Binding DialogManager}" Margin="0,3,0,0" CornerRadius="0,0,0,0"  Background="{DynamicResource CWhite-}" SubTitle="User Type" SelectedItem="Guest">
+                                        <mobilePicker:MobilePicker DialogManager="{Binding DialogManager}" Margin="0,3,0,0" CornerRadius="0,0,0,0" SubTitle="User Type" SelectedItem="Guest">
                                             <mobilePicker:MobilePicker.Title>
                                                 <avalonia:MaterialIcon Height="40" Width="40" Kind="UserOutline" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                           Foreground="{DynamicResource SukiLowText}" Opacity="0.8"

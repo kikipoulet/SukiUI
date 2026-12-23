@@ -65,7 +65,7 @@
             VerticalAlignment="Center">
             <StackPanel>
                 <Grid Margin="0,0,0,38" VerticalAlignment="Center">
-                    <ListBox Background="{DynamicResource CWhite-}" CornerRadius="20"
+                    <ListBox Background="{DynamicResource SukiGlassCardBackground}" CornerRadius="20"
                              ItemsSource="{CompiledBinding Items}"
                              MaxHeight="600"
                              MinHeight="200"
